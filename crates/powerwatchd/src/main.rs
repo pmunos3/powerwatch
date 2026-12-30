@@ -12,9 +12,13 @@ use clap::Parser;
 use powerwatch_core::alert::Dispatcher;
 use powerwatch_core::config;
 use powerwatch_core::driver::UpsDriver;
-use powerwatch_core::ipc::{IpcServer, Request, Response, StatusSnapshot};
+use powerwatch_core::ipc::{Request, Response, StatusSnapshot};
 use powerwatch_core::models::{EventKind, PowerEvent};
 use powerwatch_core::state::StateMachine;
+
+// IpcServer is unix-only (named pipes land with the Windows phase).
+#[cfg(unix)]
+use powerwatch_core::ipc::IpcServer;
 
 #[cfg(unix)]
 use vertiv_psa::VertivPsa;
@@ -75,6 +79,9 @@ fn open_driver(vid: u16, pid: u16) -> Option<Box<dyn UpsDriver>> {
 #[cfg(not(unix))]
 fn open_driver(_vid: u16, _pid: u16) -> Option<Box<dyn UpsDriver>> {
     log::error!("no UPS driver compiled for this platform yet (Phase 1 = Linux/USB HID)");
+    // Throttle the main loop's retry path — returning None immediately
+    // would spin without sleeping.
+    std::thread::sleep(Duration::from_secs(30));
     None
 }
 

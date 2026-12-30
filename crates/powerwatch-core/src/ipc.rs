@@ -1,6 +1,6 @@
 //! Local IPC between `powerwatchd` and clients (`powerwatch` CLI, GUI).
 //!
-//! Transport: Unix domain socket at `$XDG_RUNTIME_DIR/powerwatch/d.sock`
+//! Transport: Unix domain socket at `$XDG_RUNTIME_DIR/d.sock`
 //! (fallback `~/.cache/powerwatch/d.sock`). Wire format: one length-prefixed
 //! JSON request per connection, one length-prefixed JSON response.
 //!
