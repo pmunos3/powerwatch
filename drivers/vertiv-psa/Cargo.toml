@@ -1,0 +1,14 @@
+[package]
+name = "vertiv-psa"
+description = "PowerWatch driver for Vertiv Liebert PSA/PSA6 USB HID UPS units (10af:0002)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+powerwatch-core.workspace = true
+rusb.workspace = true
+log.workspace = true
+chrono.workspace = true

@@ -1,0 +1,52 @@
+# PowerWatch configuration example.
+# Copy to /etc/powerwatch/config.toml (or ~/.config/powerwatch/config.toml)
+# and adjust. Everything except [device] is optional; disabled channels
+# simply do nothing.
+
+[device]
+# Vertiv Liebert PSA6 (PSA6E-1500LVT)
+vendor_id = "10af"
+product_id = "0002"
+# Optional: pin a specific USB path or hidraw by-id symlink instead of
+# scanning by VID:PID (Phase 2 feature; ignored for now).
+# path = "/dev/usb/hiddev..."
+
+[polling]
+# Seconds between UPS polls. 3 s is responsive without spamming the device.
+interval_secs = 3
+
+[thresholds]
+# Fire LowBattery once per discharge cycle at or below this charge (%).
+low_battery_percent = 30
+# Fire CriticalBattery once per discharge cycle at or below this charge (%).
+critical_battery_percent = 15
+
+[alerts]
+# Global dedupe/cooldown: the same event kind fires at most once per window,
+# regardless of channel. Prevents phone-flooding on flappy power.
+cooldown_secs = 300
+
+[alerts.ntfy]
+# Primary channel: instant push via ntfy.sh (or self-hosted ntfy).
+enabled = false
+topic = "change-me-to-a-private-random-string"
+server = "https://ntfy.sh"
+
+[alerts.webhook]
+# Discord / Slack / generic JSON webhook.
+enabled = false
+url = "https://discord.com/api/webhooks/xxx/yyy"
+
+[alerts.smtp]
+# Email — works with carrier email-to-SMS gateways too:
+#   Verizon:  <number>@vtext.com
+#   T-Mobile: <number>@tmomail.net
+#   AT&T:     <number>@txt.att.net
+enabled = false
+host = "smtp.gmail.com"
+port = 587
+username = "you@example.com"
+# Password is read from this environment variable — never stored here.
+password_env = "POWERWATCH_SMTP_PASSWORD"
+from = "you@example.com"
+to = ["you@example.com"]

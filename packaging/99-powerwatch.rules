@@ -1,0 +1,16 @@
+# PowerWatch: USB access for the Vertiv Liebert PSA/PSA6 (10af:0002).
+#
+# Two layers, because PowerWatch talks to the UPS two ways:
+#  1. SUBSYSTEM=="usb"  — libusb/rusb control + interrupt transfers via
+#     /dev/bus/usb/BBB/sss (this is what the daemon uses).
+#  2. SUBSYSTEM=="hidraw" — fallback path / other tools.
+#
+# TAG+="uaccess" grants the active local seat session (desktop installs).
+# The setfacl RUN rule additionally covers headless hosts with no seat
+# session — edit the username if this is not a single-user box.
+
+SUBSYSTEM=="usb", ATTRS{idVendor}=="10af", ATTRS{idProduct}=="0002", TAG+="uaccess", MODE="0660"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="10af", ATTRS{idProduct}=="0002", RUN+="/bin/sh -c '/usr/bin/setfacl -m u:omega23gamma:rw /dev/bus/usb/$(printf %03d $attr{busnum})/$(printf %03d $attr{devnum})'"
+
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="10af", ATTRS{idProduct}=="0002", TAG+="uaccess", MODE="0660"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="10af", ATTRS{idProduct}=="0002", RUN+="/usr/bin/setfacl -m u:omega23gamma:rw /dev/$kernel"

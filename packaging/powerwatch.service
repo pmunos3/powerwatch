@@ -1,0 +1,33 @@
+# PowerWatch daemon — systemd SYSTEM unit (requires review before install).
+#
+# Install (after review):
+#   sudo cp packaging/powerwatch.service /etc/systemd/system/
+#   sudo cp packaging/config.toml.example /etc/powerwatch/config.toml
+#   sudo systemctl daemon-reload && sudo systemctl enable --now powerwatchd
+#
+# NOTE: system-level unit — per project rules, install only with owner sign-off.
+
+[Unit]
+Description=PowerWatch UPS monitoring daemon
+Documentation=https://github.com/pmunos3/powerwatch
+After=usb.target
+Wants=usb.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/powerwatchd --config /etc/powerwatch/config.toml
+Restart=always
+RestartSec=5
+# Hardening
+User=root
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/run/powerwatch
+RuntimeDirectory=powerwatch
+# SMTP password, if the smtp sink is enabled:
+# EnvironmentFile=/etc/powerwatch/env
+
+[Install]
+WantedBy=multi-user.target

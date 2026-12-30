@@ -1,0 +1,15 @@
+[package]
+name = "powerwatch-gui"
+description = "PowerWatch GUI: lightweight egui dashboard connecting to powerwatchd over IPC (stub v0.1)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+powerwatch-core.workspace = true
+serde_json.workspace = true
+log.workspace = true
+env_logger.workspace = true
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "default_fonts", "glow", "wayland", "x11", "persistence"] }
