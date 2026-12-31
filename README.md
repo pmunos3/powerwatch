@@ -9,8 +9,9 @@ before the battery does.
 
 ![PowerWatch GUI status panel](assets/powerwatch-gui.png)
 
-*`powerwatch-gui` (v0.1 stub dashboard) reading live telemetry from
-`powerwatchd` over the local IPC socket — Vertiv Liebert PSA6, Online.*
+*`powerwatch-gui` dashboard reading live telemetry from `powerwatchd`
+over the local IPC socket — Vertiv Liebert PSA6, Online, battery 100%,
+load 15%.*
 
 **Phase 1 hardware:** Vertiv Liebert PSA6 (`PSA6E-1500LVT`, USB `10af:0002`),
 verified against the NUT `usbhid-ups` protocol oracle. More drivers are
@@ -24,7 +25,7 @@ planned (APC, CyberPower, Eaton, Tripp Lite, and a NUT bridge) — see
 | `powerwatch-core` | Shared models, config, state machine, alert dispatch, IPC protocol |
 | `powerwatchd` | Daemon: polls the UPS, evaluates thresholds, dispatches alerts, serves a local IPC socket |
 | `powerwatch` | CLI: `powerwatch status`, `powerwatch test-alert`, `powerwatch daemon` |
-| `powerwatch-gui` | egui/eframe tray-style monitor (reads the daemon over IPC) |
+| `powerwatch-gui` | egui/eframe desktop dashboard: status banner, battery/load bars, telemetry grid (reads the daemon over IPC) |
 | `vertiv-psa` | USB HID driver for the Vertiv Liebert PSA/PSA6 family |
 
 ## Alert channels
