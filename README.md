@@ -28,16 +28,111 @@ planned (APC, CyberPower, Eaton, Tripp Lite, and a NUT bridge) — see
 | `powerwatch-gui` | egui/eframe desktop dashboard: status banner, battery/load bars, telemetry grid (reads the daemon over IPC) |
 | `vertiv-psa` | USB HID driver for the Vertiv Liebert PSA/PSA6 family |
 
-## Alert channels
+## Notification setup
 
-- **ntfy.sh** — push notifications (primary; instant, free, self-hostable)
-- **SMTP** — email, including carrier email-to-SMS gateways
-  (`number@vtext.com`, `number@tmomail.net`, `number@txt.att.net`)
-- **Webhook** — Discord / Slack / anything that accepts JSON POST
-- **Twilio SMS** — stubbed, planned
+PowerWatch fans each power event out to every channel you enable. All
+configuration lives in one TOML file; unknown keys are rejected so typos
+surface immediately.
+
+```sh
+# create the default config (refuses to overwrite) and open it in $EDITOR
+powerwatch config init
+powerwatch config edit
+
+# where the file lives / what the daemon actually parsed
+powerwatch config path
+powerwatch config show
+```
+
+Default locations, in order: `--config <path>` on the command line, then
+`$XDG_CONFIG_HOME/powerwatch/config.toml`
+(`~/.config/powerwatch/config.toml` here). The system-unit example in
+[`packaging/`](packaging/) uses `/etc/powerwatch/config.toml`.
 
 Alerts are deduplicated per event kind and throttled by a cooldown window
-(default 300 s) so a flapping power line cannot flood your phone.
+(`alerts.cooldown_secs`, default 300 s) so a flapping power line cannot
+flood your phone. Battery thresholds (`low_battery_percent` 30,
+`critical_battery_percent` 15) are configurable under `[thresholds]`.
+
+### ntfy.sh — push (primary)
+
+Fastest path to your phone: install the ntfy app (iOS/Android) or use the
+web client, pick a **private random topic string** (anyone who knows the
+topic can read it), and subscribe:
+
+```toml
+[alerts.ntfy]
+enabled = true
+topic = "your-private-random-string"   # the secret URL path
+server = "https://ntfy.sh"             # or your self-hosted ntfy
+```
+
+Messages carry `Priority` 3–5 mapped from event severity and the
+`electric_plug,battery` tags. A self-hosted ntfy server works identically —
+just change `server`.
+
+### Webhook — Discord / Slack / anything
+
+POSTs `{"content": "**title** — message"}`, which Discord and Slack accept
+directly:
+
+```toml
+[alerts.webhook]
+enabled = true
+url = "https://discord.com/api/webhooks/xxx/yyy"
+```
+
+### SMTP — email and carrier SMS gateways
+
+Works with plain email and US carrier email-to-SMS gateways
+(Verizon `<number>@vtext.com`, T-Mobile `<number>@tmomail.net`,
+AT&T `<number>@txt.att.net`). The password is **never stored in the
+config** — it is read at send time from the environment variable named by
+`password_env`:
+
+```toml
+[alerts.smtp]
+enabled = true
+host = "smtp.gmail.com"
+port = 587
+username = "you@example.com"
+password_env = "POWERWATCH_SMTP_PASSWORD"   # env var holding the password
+from = "you@example.com"
+to = ["you@example.com", "5551234567@vtext.com"]
+```
+
+For Gmail use an app password, not your account password. Under systemd,
+supply the variable via the unit's `EnvironmentFile` (see the commented
+line in [`packaging/powerwatch.service`](packaging/powerwatch.service)) —
+never on the command line:
+
+```sh
+# /etc/powerwatch/env, mode 0600, owned by root
+POWERWATCH_SMTP_PASSWORD=your-app-password
+```
+
+If the variable is missing when an alert fires, that sink fails with
+`env var POWERWATCH_SMTP_PASSWORD not set` — counted in
+`sinks_failed`, never fatal to the other channels.
+
+### Twilio SMS
+
+Stubbed (trait reserved in `powerwatch-core`), planned for Phase 2+.
+
+### Verify your setup
+
+With the daemon running, push a test alert through every enabled channel:
+
+```sh
+powerwatch test-alert "hello from powerwatch"
+# test alert dispatched (sinks ok: 1, failed: 0)
+```
+
+`sinks ok / failed` counts come from the daemon's live fan-out, so a `0`
+here with channels configured means check the config (`powerwatch config
+show`) and the daemon log for per-sink errors. The daemon logs
+`N alert sink(s)` at startup — `0` means nothing is enabled (or a topic /
+URL / recipient list is empty).
 
 ## Building
 
