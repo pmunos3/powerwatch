@@ -7,6 +7,11 @@ PowerWatch watches a connected UPS over USB HID, tracks power state
 through the channels you configure — so a power event reaches your phone
 before the battery does.
 
+![PowerWatch GUI status panel](assets/powerwatch-gui.png)
+
+*`powerwatch-gui` (v0.1 stub dashboard) reading live telemetry from
+`powerwatchd` over the local IPC socket — Vertiv Liebert PSA6, Online.*
+
 **Phase 1 hardware:** Vertiv Liebert PSA6 (`PSA6E-1500LVT`, USB `10af:0002`),
 verified against the NUT `usbhid-ups` protocol oracle. More drivers are
 planned (APC, CyberPower, Eaton, Tripp Lite, and a NUT bridge) — see
